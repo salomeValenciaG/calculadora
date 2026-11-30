@@ -3,13 +3,13 @@ package calculadora;
 import calculadora.archivo.FileManagerCalculadora;
 
 import javax.swing.*;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 
 
 public class Calculadora {
@@ -37,10 +37,11 @@ public class Calculadora {
     private JButton btnPunto;
     private JButton btnIgual;
     private JButton btnBorrar;
-    private JButton button1;
+    private JButton btnDivision;
 
     //atributos
     private boolean nuevoNumero=true;
+    private boolean modoOscuro=true;
     //Son como dos hojas donde se va anotando la operación. Si escribes 2 + 3 × 4, quedan así:
     //numeros: [2, 3, 4]
     //operadores: [+, ×]
@@ -51,7 +52,14 @@ public class Calculadora {
     private ArrayList <String> historial=new ArrayList<>();
     private File archivoHistorial=new File("src/main/java/calculadora/archivo/Historial");
 
+    //arreglos de botones para pintarlos segun su grupo(omdo claro u oscuro)
+    private JButton[] botonesNumeros;
+    private JButton[] botonesFunciones;
+
     public Calculadora() {
+        botonesNumeros = new JButton[]{btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9, btnPunto, btnSigno};
+        botonesFunciones = new JButton[]{btnBorrar, btnAC, btnResiduo};
+
         //llamo el metodo para mostrar la fecha y la hora
         fechaHora();
 
@@ -135,7 +143,7 @@ public class Calculadora {
                 presionarOperador("×");
             }
         });
-        button1.addActionListener(new ActionListener() {
+        btnDivision.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 presionarOperador("÷");
@@ -158,6 +166,84 @@ public class Calculadora {
             @Override
             public void actionPerformed(ActionEvent e) {
                 presionarIgual();
+            }
+        });
+        //borra todo
+        btnAC.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                lblPantalla.setText("0");
+                numeros.clear();
+                operadores.clear();
+                nuevoNumero=true;
+            }
+        });
+        //borra solo el ultimo digito ingresado
+        btnBorrar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                //si no se a ingresado no hace ningun cambio o luego de presionar =
+                if (nuevoNumero){
+                    return;
+                }
+                //lee lo que hay en pantalla
+                String texto=lblPantalla.getText();
+                //toma lo qu ehay en la pantalla menos el ultimo caracter
+                String nuevoTexto=texto.substring(0, texto.length()-1);
+
+                //cuando es igual a "" porque solo era un numero entonces deja en cero
+                //y si es igaul a - porque era un numero negativo entonces lo toma ocmo todo junto y lo cambia a cero
+                if (nuevoTexto.equals("") || nuevoTexto.equals("-")){
+                    nuevoTexto="0";
+                    nuevoNumero=true;
+                }
+                //se cambia por lo que dejo substring
+                lblPantalla.setText(nuevoTexto);
+            }
+        });
+
+        btnSigno.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                try{
+                    //se parsea lo que halla en la pantatalla para poder multiplicarlo con *-1
+                    double numero= Double.parseDouble(lblPantalla.getText());
+                    //cambia lo que hay en pantalla y lo multiplicapro -1 para cambiar de signo
+                    //y se llama organizarDecimal para que no salga con el .2
+                    lblPantalla.setText(organizarDecimal(numero* -1));
+                }catch (NumberFormatException ex){
+                    System.err.println("ERROR: formato invalido "+ex.getMessage());
+                    mostrarError("numero invalido");
+                }
+            }
+        });
+
+        btnResiduo.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+            }
+        });
+
+        btnHistorial.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if(historial.isEmpty()){
+                    JOptionPane.showMessageDialog(null, "Aun no hay operaciones", "Historial", JOptionPane.INFORMATION_MESSAGE);
+                }else{
+                    //pone el separador entre ellas, el separador es un salto de linea (\n)
+                    String texto=String.join("\n", historial);
+                    JOptionPane.showMessageDialog(null, texto, "Historial", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        });
+
+        btnModo.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                //de primerazas modoOscuro llega false ya que siempre el programa inicia en modoOscuro
+                modoOscuro=!modoOscuro;
+                aplicarModo();
             }
         });
     }
@@ -323,13 +409,43 @@ public class Calculadora {
         FileManagerCalculadora.escribirArchivo(archivoHistorial, historial);
     }
 
+    private void aplicarModo(){
+        //si esta activado el modo oscuro entra
+        //simrep modoOscuro viene flase a si que simpre se va al else
+        if(modoOscuro){
+            //pone el fondo de la venta en negro
+            panelPrincipal.setBackground(Color.BLACK);
+            //cambia el color de las letras
+            lblPantalla.setForeground(Color.WHITE);
+            lblFechaHora.setForeground(Color.white);
+            //llama el metodo para cambiar el color de los botones
+            pintarBotones(botonesNumeros, new Color (51,51,51), Color.WHITE);
+            pintarBotones(botonesFunciones, new Color (165,165,165), Color.BLACK);
+            btnModo.setText("Modo claro");
+        }else{
+            panelPrincipal.setBackground(new Color(242, 242, 242));
+            lblPantalla.setForeground(Color.BLACK);
+            lblFechaHora.setForeground(Color.BLACK);
+            pintarBotones(botonesNumeros, new Color (225, 225, 225), Color.BLACK);
+            pintarBotones(botonesFunciones, new Color (200, 200, 200), Color.BLACK);
+            btnModo.setText("Modo oscuro");
+        }
+    }
 
+    //arreglo que se encarga de recorrer llos botones para pintarlos
+    private void pintarBotones(JButton[] botones, Color fondo, Color texto){
+        //recorre el arreglo de los botones
+        for(JButton boton:botones){
+            boton.setBackground(fondo);
+            boton.setForeground(texto);
+        }
+    }
 
     public static void main(String[] args) {
         JFrame frameCalculadora=new JFrame("Calculadora");
         frameCalculadora.setContentPane(new Calculadora().panelPrincipal);
         frameCalculadora.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frameCalculadora.setSize(570,550);
+        frameCalculadora.setSize(590,550);
         frameCalculadora.setVisible(true);
     }
 
