@@ -20,7 +20,7 @@ public class Calculadora {
     private JLabel lblPantalla;
     private JButton btnAC;
     private JButton btnSigno;
-    private JButton btnResiduo;
+    private JButton btnPorcentaje;
     private JButton btn7;
     private JButton btn8;
     private JButton btn9;
@@ -50,7 +50,7 @@ public class Calculadora {
 
     //para el historial de las operacines
     private ArrayList <String> historial=new ArrayList<>();
-    private File archivoHistorial=new File("src/main/java/calculadora/archivo/Historial");
+    private File archivoHistorial=new File("src/main/java/calculadora/archivo/historial_calculos.txt");
 
     //arreglos de botones para pintarlos segun su grupo(omdo claro u oscuro)
     private JButton[] botonesNumeros;
@@ -58,7 +58,7 @@ public class Calculadora {
 
     public Calculadora() {
         botonesNumeros = new JButton[]{btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9, btnPunto, btnSigno};
-        botonesFunciones = new JButton[]{btnBorrar, btnAC, btnResiduo};
+        botonesFunciones = new JButton[]{btnBorrar, btnAC, btnPorcentaje};
 
         //llamo el metodo para mostrar la fecha y la hora
         fechaHora();
@@ -218,10 +218,17 @@ public class Calculadora {
             }
         });
 
-        btnResiduo.addActionListener(new ActionListener() {
+        btnPorcentaje.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-
+                try{
+                    double numero=Double.parseDouble(lblPantalla.getText());
+                    lblPantalla.setText(organizarDecimal(numero/100));
+                    nuevoNumero=true;
+                }catch(NumberFormatException exc){
+                    System.err.println("Error: formato invalido "+exc.getMessage());
+                    mostrarError("Formato invalido");
+                }
             }
         });
 
@@ -229,11 +236,11 @@ public class Calculadora {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if(historial.isEmpty()){
-                    JOptionPane.showMessageDialog(null, "Aun no hay operaciones", "Historial", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(null, "Aun no hay operaciones", "historial calculos", JOptionPane.INFORMATION_MESSAGE);
                 }else{
                     //pone el separador entre ellas, el separador es un salto de linea (\n)
                     String texto=String.join("\n", historial);
-                    JOptionPane.showMessageDialog(null, texto, "Historial", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(null, texto, "historial calculos", JOptionPane.INFORMATION_MESSAGE);
                 }
             }
         });
@@ -411,7 +418,7 @@ public class Calculadora {
 
     private void aplicarModo(){
         //si esta activado el modo oscuro entra
-        //simrep modoOscuro viene flase a si que simpre se va al else
+        //siempre modoOscuro viene false a si que simpre se va al else
         if(modoOscuro){
             //pone el fondo de la venta en negro
             panelPrincipal.setBackground(Color.BLACK);
@@ -445,7 +452,7 @@ public class Calculadora {
         JFrame frameCalculadora=new JFrame("Calculadora");
         frameCalculadora.setContentPane(new Calculadora().panelPrincipal);
         frameCalculadora.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frameCalculadora.setSize(590,550);
+        frameCalculadora.setSize(680,550);
         frameCalculadora.setVisible(true);
     }
 
