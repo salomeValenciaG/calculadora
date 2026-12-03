@@ -8,7 +8,7 @@ public class Division extends OperacionMatematica{
     @Override
     public double ejecutar() {
         if(getNum2()==0){
-            throw new ArithmeticException("No se puede dividir por cero");
+            throw new ArithmeticException("No se puede dividir por ceritooooooo");
         }else{
         return getNum1()/getNum2();
         }

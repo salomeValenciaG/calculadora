@@ -9,5 +9,4 @@ public class Multiplicacion extends OperacionMatematica{
     public double ejecutar() {
         return getNum1()*getNum2();
     }
-
 }

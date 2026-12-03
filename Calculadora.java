@@ -11,7 +11,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
-
 public class Calculadora {
     private JPanel panelPrincipal;
     private JLabel lblFechaHora;
@@ -59,6 +58,9 @@ public class Calculadora {
     public Calculadora() {
         botonesNumeros = new JButton[]{btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9, btnPunto, btnSigno};
         botonesFunciones = new JButton[]{btnBorrar, btnAC, btnPorcentaje};
+
+        //para que se guarde todo lo del archivo de calculos
+        historial = new ArrayList<>(FileManagerCalculadora.leerArchivo(archivoHistorial));
 
         //llamo el metodo para mostrar la fecha y la hora
         fechaHora();
@@ -257,9 +259,9 @@ public class Calculadora {
 
     public void fechaHora(){
     Date fechaHora = new Date();
-        System.out.println(fechaHora);
+    System.out.println(fechaHora);
     SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy hh:mm a" );
-        lblFechaHora.setText(formato.format(fechaHora));
+    lblFechaHora.setText(formato.format(fechaHora));
     }
 
     //metodo para que haga la accion de escribir en la pantalla el nuemro que ingrese el usuraio
@@ -373,7 +375,7 @@ public class Calculadora {
         while (!operadores.isEmpty()){
             OperacionMatematica operacion=crearOperacion(operadores.get(0), numeros.get(0), numeros.get(1));
             // llama crearOperacion y le dice si el simbolo es una * -
-            //y llama a ejecutar para que haga lo q re corresponde
+            //y llama a ejecutar para que haga lo q le corresponde
             double resultado=operacion.ejecutar();
             numeros.set(0, resultado);
             numeros.remove(1);
